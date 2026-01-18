@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Blog CRUD API</title>
+</head>
+<body>
+  <h1>Blog CRUD API</h1>
+
+  <h2>Create Blog</h2>
+  <input id="title" placeholder="Title"><br><br>
+  <textarea id="body" placeholder="Body"></textarea><br><br>
+  <input id="author" placeholder="Author"><br><br>
+  <button onclick="createBlog()">Create</button>
+
+  <h2>All Blogs</h2>
+  <ul id="blogsList"></ul>
+
+  <script>
+    async function createBlog() {
+      await fetch("/api/blogs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: title.value,
+          body: body.value,
+          author: author.value
+        })
+      });
+
+      title.value = "";
+      body.value = "";
+      author.value = "";
+
+      loadBlogs();
+    }
+
+    async function loadBlogs() {
+      const res = await fetch("/api/blogs");
+      const blogs = await res.json();
+
+      blogsList.innerHTML = "";
+      blogs.forEach(blog => {
+        const li = document.createElement("li");
+        li.textContent = `${blog.title} — ${blog.author}`;
+        blogsList.appendChild(li);
+      });
+    }
+
+    loadBlogs();
+  </script>
+</body>
+</html>
